@@ -1,8 +1,8 @@
-const Feedback = require("../model/feedbackmodel");
+const Feedback = require("../models/feedbackmodels");
 const createFeedback = async (req, res) => {
     try {
-        const { name, rating, comment } = req.body;
-        const newFeedback = new Feedback({ name, rating, comment });
+        const { name, rating, comments } = req.body;
+        const newFeedback = new Feedback({ name, rating, comments });
 
         await newFeedback.save();
 

@@ -12,7 +12,7 @@ if (feedbackForm) {
 
             const name = document.getElementById("name").value
             const rating = Number(document.getElementById("rating").value)
-            const comment = document.getElementById("comment").value
+            const comments = document.getElementById("comment").value
 
             const response = await fetch(API_URL, {
                 method: "POST",
@@ -80,8 +80,8 @@ if (feedbackList) {
                 const rating = document.createElement("p")
                 rating.textContent = "Rating: " + feedback.rating + "/5"
 
-                const comment = document.createElement("p")
-                comment.textContent = feedback.comment
+                const comments = document.createElement("p")
+                comments.textContent = feedback.comment
 
                 const deleteBtn = document.createElement("button")
                 deleteBtn.textContent = "Delete"
@@ -121,7 +121,7 @@ if (feedbackList) {
 
                 })
 
-                card.append(name, rating, comment, deleteBtn)
+                card.append(name, rating, comments, deleteBtn)
 
                 feedbackList.appendChild(card)
 
