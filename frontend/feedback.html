@@ -99,8 +99,8 @@
                     const rating = document.createElement("p");
                     rating.textContent = "Rating: " + feedback.rating + "/5";
 
-                    const comment = document.createElement("p");
-                    comment.textContent = feedback.comment;
+                    const comments = document.createElement("p");
+                    comments.textContent = feedback.comments;
 
                     const deleteBtn = document.createElement("button");
                     deleteBtn.textContent = "Delete";
@@ -141,7 +141,7 @@
 
                     });
 
-                    card.append(name, rating, comment, deleteBtn);
+                    card.append(name, rating, comments, deleteBtn);
 
                     feedbackList.appendChild(card);
 
