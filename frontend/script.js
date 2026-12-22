@@ -1,18 +1,18 @@
-const API_URL = "http://localhost:3000/api/feedback"
+const API_URL = "http://localhost:3000/api/feedback";
 
-const feedbackForm = document.getElementById("feedbackForm")
+const feedbackForm = document.getElementById("feedbackForm");
 
 if (feedbackForm) {
 
     feedbackForm.addEventListener("submit", async (e) => {
 
-        e.preventDefault()
+        e.preventDefault();
 
         try {
 
-            const name = document.getElementById("name").value
-            const rating = Number(document.getElementById("rating").value)
-            const comments = document.getElementById("comment").value
+            const name = document.getElementById("name").value;
+            const rating = Number(document.getElementById("rating").value);
+            const comments = document.getElementById("comment").value;
 
             const response = await fetch(API_URL, {
                 method: "POST",
@@ -22,32 +22,32 @@ if (feedbackForm) {
                 body: JSON.stringify({
                     name,
                     rating,
-                    comment
+                    comments
                 })
             });
 
-            const data = await response.json()
+            const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.message)
+                throw new Error(data.message);
             }
 
-            document.getElementById("message").innerText = data.message
+            document.getElementById("message").innerText = data.message;
 
-            feedbackForm.reset()
+            feedbackForm.reset();
 
         } catch (error) {
 
-            document.getElementById("message").innerText = error.message
+            document.getElementById("message").innerText = error.message;
 
         }
 
-    })
+    });
 
 }
 
 
-const feedbackList = document.getElementById("feedbackList")
+const feedbackList = document.getElementById("feedbackList");
 
 if (feedbackList) {
 
@@ -55,42 +55,42 @@ if (feedbackList) {
 
         try {
 
-            const response = await fetch(API_URL)
-            const data = await response.json()
+            const response = await fetch(API_URL);
+            const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.message)
+                throw new Error(data.message);
             }
 
-            feedbackList.innerHTML = ""
+            feedbackList.innerHTML = "";
 
             if (data.feedbacks.length === 0) {
-                feedbackList.innerText = "No feedback available"
+                feedbackList.innerText = "No feedback available";
                 return;
             }
 
             data.feedbacks.forEach((feedback) => {
 
-                const card = document.createElement("div")
-                card.className = "feedback-card"
+                const card = document.createElement("div");
+                card.className = "feedback-card";
 
-                const name = document.createElement("h3")
-                name.textContent = feedback.name
+                const name = document.createElement("h3");
+                name.textContent = feedback.name;
 
-                const rating = document.createElement("p")
-                rating.textContent = "Rating: " + feedback.rating + "/5"
+                const rating = document.createElement("p");
+                rating.textContent = "Rating: " + feedback.rating + "/5";
 
-                const comments = document.createElement("p")
-                comments.textContent = feedback.comment
+                const comments = document.createElement("p");
+                comments.textContent = feedback.comments;
 
-                const deleteBtn = document.createElement("button")
-                deleteBtn.textContent = "Delete"
+                const deleteBtn = document.createElement("button");
+                deleteBtn.textContent = "Delete";
 
                 deleteBtn.addEventListener("click", async () => {
 
                     const confirmDelete = confirm(
                         "Are you sure you want to delete this feedback?"
-                    )
+                    );
 
                     if (!confirmDelete) return;
 
@@ -101,29 +101,29 @@ if (feedbackList) {
                             {
                                 method: "DELETE"
                             }
-                        )
+                        );
 
-                        const result = await deleteResponse.json()
+                        const result = await deleteResponse.json();
 
                         if (!deleteResponse.ok) {
-                            throw new Error(result.message)
+                            throw new Error(result.message);
                         }
 
-                        alert(result.message)
+                        alert(result.message);
 
-                        getFeedback()
+                        getFeedback();
 
                     } catch (error) {
 
-                        alert(error.message)
+                        alert(error.message);
 
                     }
 
-                })
+                });
 
-                card.append(name, rating, comments, deleteBtn)
+                card.append(name, rating, comments, deleteBtn);
 
-                feedbackList.appendChild(card)
+                feedbackList.appendChild(card);
 
             });
 
