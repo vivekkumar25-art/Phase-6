@@ -9,40 +9,89 @@
 </head>
 <body>
 
-    <div class="container">
+    <nav class="navbar">
+        <div class="logo">Feed<span>Back.</span></div>
 
-        <h1>Student Feedback Manager</h1>
-        <p>Share your learning experience</p>
+        <div class="nav-links">
+            <a href="index.html" class="active">Home</a>
+            <a href="feedback.html">All Feedback</a>
+        </div>
+    </nav>
 
-        <form id="feedbackForm">
+    <main class="hero">
 
-            <label>Student Name</label>
-            <input type="text" id="name" placeholder="Enter your name" required>
+        <section class="hero-content">
+            <span class="tag">STUDENT EXPERIENCE PLATFORM</span>
 
-            <label>Rating</label>
-            <select id="rating" required>
-                <option value="">Select Rating</option>
-                <option value="1">1 - Poor</option>
-                <option value="2">2 - Average</option>
-                <option value="3">3 - Good</option>
-                <option value="4">4 - Very Good</option>
-                <option value="5">5 - Excellent</option>
-            </select>
+            <h1>Your Feedback<br>
+                <span>Matters to Us.</span>
+            </h1>
 
-            <label>Comments</label>
-            <textarea id="comment" placeholder="Write your feedback..." required></textarea>
+            <p>
+                Share your learning experience, rate your journey
+                and help us create a better learning environment.
+            </p>
 
-            <button type="submit">Submit Feedback</button>
+            <div class="hero-features">
+                <span>✓ Easy to use</span>
+                <span>✓ Quick feedback</span>
+                <span>✓ Better learning</span>
+            </div>
+        </section>
 
-        </form>
+        <section class="form-card">
 
-        <p id="message"></p>
+            <div class="form-heading">
+                <span class="form-icon">✦</span>
+                <div>
+                    <h2>Share Your Feedback</h2>
+                    <p>We would love to hear from you.</p>
+                </div>
+            </div>
 
-        <a href="feedback.html">View All Feedback</a>
+            <form id="feedbackForm">
 
-    </div>
+                <label for="name">Your Name</label>
+                <input
+                    type="text"
+                    id="name"
+                    placeholder="Enter your full name"
+                    required
+                >
+
+                <label for="rating">Your Rating</label>
+                <select id="rating" required>
+                    <option value="">Select your experience</option>
+                    <option value="1">1 - Poor</option>
+                    <option value="2">2 - Average</option>
+                    <option value="3">3 - Good</option>
+                    <option value="4">4 - Very Good</option>
+                    <option value="5">5 - Excellent</option>
+                </select>
+
+                <label for="comment">Your Comments</label>
+                <textarea
+                    id="comment"
+                    placeholder="Tell us about your experience..."
+                    required
+                ></textarea>
+
+                <button type="submit" class="submit-btn">
+                    Submit Feedback →
+                </button>
+
+                <p id="message" class="message"></p>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>© 2026 Student Feedback Manager. Made for better learning.</p>
+    </footer>
 
     <script src="script.js"></script>
-
 </body>
 </html>

@@ -1,4 +1,9 @@
+
 const API_URL = "http://localhost:3000/api/feedback";
+
+// =================================
+// SUBMIT FEEDBACK (POST API)
+// =================================
 
 const feedbackForm = document.getElementById("feedbackForm");
 
@@ -8,11 +13,17 @@ if (feedbackForm) {
 
         e.preventDefault();
 
+        const name = document.getElementById("name").value.trim();
+        const rating = Number(document.getElementById("rating").value);
+        const comments = document.getElementById("comment").value.trim();
+
+        const message = document.getElementById("message");
+        const submitBtn = feedbackForm.querySelector("button");
+
         try {
 
-            const name = document.getElementById("name").value;
-            const rating = Number(document.getElementById("rating").value);
-            const comments = document.getElementById("comment").value;
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Submitting...";
 
             const response = await fetch(API_URL, {
                 method: "POST",
@@ -29,16 +40,23 @@ if (feedbackForm) {
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.message);
+                throw new Error(data.message || "Something went wrong");
             }
 
-            document.getElementById("message").innerText = data.message;
+            message.textContent = "✓ " + data.message;
+            message.style.color = "#15803d";
 
             feedbackForm.reset();
 
         } catch (error) {
 
-            document.getElementById("message").innerText = error.message;
+            message.textContent = error.message;
+            message.style.color = "#dc2626";
+
+        } finally {
+
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Submit Feedback →";
 
         }
 
@@ -47,94 +65,156 @@ if (feedbackForm) {
 }
 
 
+// =================================
+// GET ALL FEEDBACK (GET API)
+// =================================
+
 const feedbackList = document.getElementById("feedbackList");
 
-if (feedbackList) {
+async function getFeedback() {
 
-    const getFeedback = async () => {
+    if (!feedbackList) return;
 
-        try {
+    try {
 
-            const response = await fetch(API_URL);
-            const data = await response.json();
+        feedbackList.textContent = "Loading feedback...";
 
-            if (!response.ok) {
-                throw new Error(data.message);
-            }
+        const response = await fetch(API_URL);
+        const data = await response.json();
 
-            feedbackList.innerHTML = "";
+        if (!response.ok) {
+            throw new Error(data.message || "Unable to fetch feedback");
+        }
 
-            if (data.feedbacks.length === 0) {
-                feedbackList.innerText = "No feedback available";
-                return;
-            }
+        feedbackList.innerHTML = "";
 
-            data.feedbacks.forEach((feedback) => {
+        const feedbacks = data.feedbacks || [];
 
-                const card = document.createElement("div");
-                card.className = "feedback-card";
+        // Update total feedback
 
-                const name = document.createElement("h3");
-                name.textContent = feedback.name;
+        const totalFeedback = document.getElementById("totalFeedback");
 
-                const rating = document.createElement("p");
-                rating.textContent = "Rating: " + feedback.rating + "/5";
+        if (totalFeedback) {
+            totalFeedback.textContent = feedbacks.length;
+        }
 
-                const comments = document.createElement("p");
-                comments.textContent = feedback.comments;
+        // Calculate average rating
 
-                const deleteBtn = document.createElement("button");
-                deleteBtn.textContent = "Delete";
+        const averageRating = document.getElementById("averageRating");
 
-                deleteBtn.addEventListener("click", async () => {
+        if (averageRating) {
 
-                    const confirmDelete = confirm(
-                        "Are you sure you want to delete this feedback?"
-                    );
+            const totalRating = feedbacks.reduce(
+                (sum, feedback) => sum + Number(feedback.rating),
+                0
+            );
 
-                    if (!confirmDelete) return;
+            const average = feedbacks.length
+                ? (totalRating / feedbacks.length).toFixed(1)
+                : "0.0";
 
-                    try {
-
-                        const deleteResponse = await fetch(
-                            `${API_URL}/${feedback._id}`,
-                            {
-                                method: "DELETE"
-                            }
-                        );
-
-                        const result = await deleteResponse.json();
-
-                        if (!deleteResponse.ok) {
-                            throw new Error(result.message);
-                        }
-
-                        alert(result.message);
-
-                        getFeedback();
-
-                    } catch (error) {
-
-                        alert(error.message);
-
-                    }
-
-                });
-
-                card.append(name, rating, comments, deleteBtn);
-
-                feedbackList.appendChild(card);
-
-            });
-
-        } catch (error) {
-
-            feedbackList.innerText = error.message;
+            averageRating.textContent = average + " / 5";
 
         }
 
-    };
+        // Check empty feedback
 
-    getFeedback();
+        if (feedbacks.length === 0) {
+
+            feedbackList.textContent = "No feedback available yet.";
+            return;
+
+        }
+
+        // Display feedback cards
+
+        feedbacks.forEach((feedback) => {
+
+            const card = document.createElement("div");
+            card.className = "feedback-card";
+
+            const name = document.createElement("h3");
+            name.textContent = "👤 " + feedback.name;
+
+            const rating = document.createElement("p");
+            rating.className = "rating";
+
+            const stars = "★".repeat(
+                Math.max(0, Math.min(5, Number(feedback.rating)))
+            );
+
+            rating.textContent = stars + " " + feedback.rating + "/5";
+
+            const comments = document.createElement("p");
+            comments.className = "comments";
+            comments.textContent = feedback.comments;
+
+            const deleteBtn = document.createElement("button");
+            deleteBtn.className = "delete-btn";
+            deleteBtn.textContent = "Delete Feedback";
+
+            // DELETE API
+
+            deleteBtn.addEventListener("click", async () => {
+
+                const confirmDelete = confirm(
+                    "Are you sure you want to delete this feedback?"
+                );
+
+                if (!confirmDelete) return;
+
+                try {
+
+                    deleteBtn.disabled = true;
+                    deleteBtn.textContent = "Deleting...";
+
+                    const deleteResponse = await fetch(
+                        `${API_URL}/${feedback._id}`,
+                        {
+                            method: "DELETE"
+                        }
+                    );
+
+                    const result = await deleteResponse.json();
+
+                    if (!deleteResponse.ok) {
+                        throw new Error(
+                            result.message || "Unable to delete feedback"
+                        );
+                    }
+
+                    alert(result.message);
+
+                    // Refresh feedback list
+
+                    getFeedback();
+
+                } catch (error) {
+
+                    alert(error.message);
+
+                    deleteBtn.disabled = false;
+                    deleteBtn.textContent = "Delete Feedback";
+
+                }
+
+            });
+
+            card.append(name, rating, comments, deleteBtn);
+
+            feedbackList.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        feedbackList.textContent = error.message;
+        console.error(error);
+
+    }
 
 }
+
+// Load feedback when feedback page opens
+
+getFeedback();
